@@ -1,0 +1,356 @@
+<Window x:Class="GeometryGame.Wpf.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:GeometryGame.Wpf.Controls"
+        Title="Игра «Геометрия» — .NET 10"
+        Width="1120" Height="780"
+        MinWidth="920" MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Верхняя панель навигации -->
+        <Border x:Name="TopNavBar" Padding="18,12" Background="#4D2F15">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <TextBlock Text="◆" FontSize="20" Foreground="#F59E0B" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Игра «Геометрия»" FontSize="19" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <Button x:Name="NavGameButton" Content="Игра" Style="{StaticResource PillButtonStyle}"
+                            Margin="0,0,8,0" Click="NavGameButton_Click"/>
+                    <Button x:Name="NavEditorButton" Content="Редактор фигур" Style="{StaticResource PillButtonStyle}"
+                            Margin="0,0,8,0" Click="NavEditorButton_Click"/>
+                    <Button x:Name="NavSettingsButton" Content="Настройки" Style="{StaticResource PillButtonStyle}"
+                            Margin="0,0,10,0" Click="NavSettingsButton_Click"/>
+                    <Button x:Name="SaveStateButton" Content="Сохранить (Ctrl+S)" Style="{StaticResource PillButtonStyle}"
+                            Background="#059669" Foreground="White" Margin="0,0,6,0" Click="SaveStateButton_Click"/>
+                    <Button x:Name="LoadStateButton" Content="Загрузить (Ctrl+O)" Style="{StaticResource PillButtonStyle}"
+                            Background="#0284C7" Foreground="White" Margin="0,0,10,0" Click="LoadStateButton_Click"/>
+                    <Button x:Name="HelpButton" Content="? Справка (F1)" Style="{StaticResource PillButtonStyle}"
+                            Background="#D97706" Foreground="White" Click="HelpButton_Click"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Основное содержимое -->
+        <Grid Grid.Row="1" Margin="20,16">
+
+            <!-- ================= РЕЖИМ: ИГРА ================= -->
+            <Grid x:Name="GamePanel" Visibility="Visible">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- HUD-плашки в стиле Викиум -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,12">
+                    <Border x:Name="RoundPill" CornerRadius="18" Padding="18,7" Margin="0,0,16,0">
+                        <TextBlock x:Name="RoundText" Text="Уровень 1 из 5" FontSize="14" FontWeight="SemiBold"/>
+                    </Border>
+                    <Border x:Name="TimerPill" CornerRadius="18" Padding="20,7" Margin="0,0,16,0">
+                        <TextBlock x:Name="TimerText" Text="⏱ 00:45" FontSize="15" FontWeight="Bold"/>
+                    </Border>
+                    <Border x:Name="ScorePill" CornerRadius="18" Padding="18,7" Margin="0,0,16,0">
+                        <TextBlock x:Name="ScoreText" Text="Очки: 0" FontSize="14" FontWeight="SemiBold"/>
+                    </Border>
+                    <Border x:Name="StreakPill" CornerRadius="18" Padding="16,7">
+                        <TextBlock x:Name="StreakText" Text="Серия: 0" FontSize="14" FontWeight="SemiBold"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- Текст задания -->
+                <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,0,0,12">
+                    <TextBlock x:Name="PromptTextBlock"
+                               Text="Какая фигура получится, если из левой фигуры вычесть правую?"
+                               FontSize="19" FontWeight="SemiBold"
+                               Foreground="White"
+                               TextAlignment="Center"/>
+                    <TextBlock x:Name="BinaryHintTextBlock"
+                               Text=""
+                               FontFamily="Consolas" FontSize="12.5"
+                               Foreground="#FDE68A"
+                               HorizontalAlignment="Center"
+                               Margin="0,4,0,0"
+                               Visibility="Collapsed"/>
+                </StackPanel>
+
+                <!-- Игровое поле (карточка с выражением и сеткой ответов) -->
+                <Border x:Name="GameBoardBorder" Grid.Row="2" CornerRadius="20" Padding="22,18"
+                        BorderThickness="2" MaxWidth="820" HorizontalAlignment="Center" VerticalAlignment="Stretch">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Выражение: A - B = ? (поддерживает 3 операнда на сложном уровне) -->
+                        <Border x:Name="ExpressionCard" CornerRadius="14" Padding="16,12" BorderThickness="1"
+                                HorizontalAlignment="Center" Margin="0,0,0,16">
+                            <StackPanel x:Name="ExpressionStack" Orientation="Horizontal" VerticalAlignment="Center"/>
+                        </Border>
+
+                        <!-- Сетка вариантов ответа -->
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <UniformGrid x:Name="OptionsGrid" Columns="3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- Нижняя строка статуса и кнопок управления -->
+                <Grid Grid.Row="3" Margin="0,12,0,0" MaxWidth="820">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock x:Name="GameStatusText"
+                               Text="Нажмите на правильную фигуру или клавишу 1..9"
+                               FontSize="15" FontWeight="SemiBold" Foreground="White"
+                               VerticalAlignment="Center"/>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button x:Name="NewGameButton" Content="Новая игра (Ctrl+N)"
+                                Style="{StaticResource PillButtonStyle}" Margin="0,0,10,0"
+                                Click="NewGameButton_Click"/>
+                        <Button x:Name="NextRoundButton" Content="Следующий раунд (Enter)"
+                                Style="{StaticResource PillButtonStyle}"
+                                Background="#059669" Foreground="White"
+                                IsEnabled="False"
+                                Click="NextRoundButton_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+
+            <!-- ================= РЕЖИМ: РЕДАКТОР ФИГУР ================= -->
+            <Grid x:Name="EditorPanel" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.15*"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="0.95*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Левая колонка: интерактивный холст + коды -->
+                <Border x:Name="EditorCanvasCard" CornerRadius="16" Padding="20" BorderThickness="1">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Margin="0,0,0,12">
+                            <TextBlock x:Name="EditorTitleText" Text="Редактор фигур (для разработчика)"
+                                       FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                                <CheckBox x:Name="ShowNumbersCheck" Content="Номера 1..16" IsChecked="True"
+                                          VerticalAlignment="Center" Margin="0,0,14,0"
+                                          Checked="EditorOption_Changed" Unchecked="EditorOption_Changed"/>
+                                <CheckBox x:Name="ShowGridCheck" Content="Сетка" IsChecked="True"
+                                          VerticalAlignment="Center"
+                                          Checked="EditorOption_Changed" Unchecked="EditorOption_Changed"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <Border Grid.Row="1" Background="White" CornerRadius="12" BorderBrush="#CBD5E1" BorderThickness="1"
+                                Padding="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                MinWidth="310" MinHeight="310" MaxWidth="420" MaxHeight="420">
+                            <controls:ShapeCanvas x:Name="EditorCanvas"
+                                                  Width="320" Height="320"
+                                                  IsInteractive="True"
+                                                  ShowGridLines="True"
+                                                  ShowSegmentNumbers="True"
+                                                  SegmentToggled="EditorCanvas_SegmentToggled"/>
+                        </Border>
+
+                        <!-- Панель преобразований -->
+                        <WrapPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,14,0,12">
+                            <Button Content="Повернуть 90°" Style="{StaticResource PillButtonStyle}" Margin="4" Click="RotateButton_Click"/>
+                            <Button Content="Отразить ↔" Style="{StaticResource PillButtonStyle}" Margin="4" Click="FlipHButton_Click"/>
+                            <Button Content="Отразить ↕" Style="{StaticResource PillButtonStyle}" Margin="4" Click="FlipVButton_Click"/>
+                            <Button Content="Инвертировать" Style="{StaticResource PillButtonStyle}" Margin="4" Click="InvertButton_Click"/>
+                            <Button Content="Заполнить всё" Style="{StaticResource PillButtonStyle}" Margin="4" Click="FillAllButton_Click"/>
+                            <Button Content="Очистить" Style="{StaticResource PillButtonStyle}" Margin="4"
+                                    Background="#DC2626" Foreground="White" Click="ClearButton_Click"/>
+                        </WrapPanel>
+
+                        <!-- Коды фигуры -->
+                        <Border Grid.Row="3" CornerRadius="10" Padding="12" Background="#0F172A">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Text="Binary:" Foreground="#94A3B8" FontFamily="Consolas" VerticalAlignment="Center" Margin="0,0,10,6"/>
+                                <TextBox x:Name="BinaryCodeTextBox" Grid.Column="1" FontFamily="Consolas" FontSize="14" FontWeight="Bold"
+                                         Background="#1E293B" Foreground="#38BDF8" BorderThickness="0" Padding="8,5" Margin="0,0,8,6"/>
+                                <Button Grid.Column="2" Content="Копировать" Padding="10,4" Margin="0,0,0,6" Click="CopyBinaryButton_Click"/>
+
+                                <TextBlock Grid.Row="1" Text="Hex / Dec:" Foreground="#94A3B8" FontFamily="Consolas" VerticalAlignment="Center" Margin="0,0,10,6"/>
+                                <TextBlock x:Name="HexDecTextBlock" Grid.Row="1" Grid.Column="1" FontFamily="Consolas" FontSize="13.5"
+                                           Foreground="#F8FAFC" VerticalAlignment="Center" Margin="0,0,8,6" Text="0x3FF0  |  16368"/>
+                                <Button Grid.Row="1" Grid.Column="2" Content="Применить код" Padding="10,4" Margin="0,0,0,6"
+                                        Background="#0284C7" Foreground="White" BorderThickness="0" Click="ApplyCodeButton_Click"/>
+
+                                <TextBlock Grid.Row="2" Text="Сегменты:" Foreground="#94A3B8" FontFamily="Consolas" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock x:Name="ActiveSegmentsTextBlock" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
+                                           FontFamily="Consolas" FontSize="12.5" Foreground="#A7F3D0" TextWrapping="Wrap"
+                                           VerticalAlignment="Center" Text="3, 4, 5, 6, 7, 8, 9, 10, 11, 12"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Правая колонка: библиотека фигур -->
+                <Border x:Name="EditorLibraryCard" Grid.Column="2" CornerRadius="16" Padding="20" BorderThickness="1">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock x:Name="LibraryTitleText" Text="Библиотека фигур (для игры)"
+                                   FontSize="17" FontWeight="Bold" Margin="0,0,0,10"/>
+
+                        <Grid Grid.Row="1" Margin="0,0,0,10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBox x:Name="ShapeNameTextBox" Padding="8,6" FontSize="13" Margin="0,0,8,6"
+                                     ToolTip="Название фигуры"/>
+                            <ComboBox x:Name="ShapeCategoryCombo" Grid.Column="1" Width="140" Margin="0,0,0,6" IsEditable="True">
+                                <ComboBoxItem Content="Пользовательские" IsSelected="True"/>
+                                <ComboBoxItem Content="Базовые"/>
+                                <ComboBoxItem Content="Углы"/>
+                                <ComboBoxItem Content="Симметричные"/>
+                                <ComboBoxItem Content="Диагонали"/>
+                                <ComboBoxItem Content="Треугольники"/>
+                            </ComboBox>
+
+                            <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal">
+                                <Button Content="Сохранить как новую" Style="{StaticResource PillButtonStyle}"
+                                        Background="#059669" Foreground="White" Margin="0,0,8,0" Click="SaveNewShapeButton_Click"/>
+                                <Button Content="Обновить выбранную" Style="{StaticResource PillButtonStyle}"
+                                        Background="#2563EB" Foreground="White" Click="UpdateShapeButton_Click"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <ListBox x:Name="ShapesListBox" Grid.Row="2" BorderThickness="1" BorderBrush="#CBD5E1"
+                                 SelectionChanged="ShapesListBox_SelectionChanged" Margin="0,0,0,10">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="4,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="42"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <controls:ShapeCanvas Width="36" Height="36"
+                                                              ShapeMask="{Binding Mask}"
+                                                              ShowGridLines="True"/>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"/>
+                                            <TextBlock Text="{Binding BinaryCode}" FontFamily="Consolas" FontSize="11.5" Foreground="#64748B"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <WrapPanel Grid.Row="3">
+                            <Button Content="Удалить" Style="{StaticResource PillButtonStyle}" Background="#DC2626" Foreground="White"
+                                    Margin="0,0,6,6" Click="DeleteShapeButton_Click"/>
+                            <Button Content="Экспорт JSON" Style="{StaticResource PillButtonStyle}" Margin="0,0,6,6" Click="ExportJsonButton_Click"/>
+                            <Button Content="Импорт JSON" Style="{StaticResource PillButtonStyle}" Margin="0,0,6,6" Click="ImportJsonButton_Click"/>
+                            <Button Content="Сбросить базу" Style="{StaticResource PillButtonStyle}" Margin="0,0,0,6" Click="ResetLibraryButton_Click"/>
+                        </WrapPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ================= РЕЖИМ: НАСТРОЙКИ ================= -->
+            <Border x:Name="SettingsCard" Visibility="Collapsed" CornerRadius="18" Padding="28" BorderThickness="1"
+                    MaxWidth="720" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock x:Name="SettingsTitleText" Text="Настройки приложения" FontSize="22" FontWeight="Bold" Margin="0,0,0,16"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="240"/>
+                            <ColumnDefinition Width="320"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="42"/>
+                            <RowDefinition Height="42"/>
+                            <RowDefinition Height="42"/>
+                            <RowDefinition Height="42"/>
+                            <RowDefinition Height="42"/>
+                            <RowDefinition Height="42"/>
+                            <RowDefinition Height="34"/>
+                            <RowDefinition Height="34"/>
+                            <RowDefinition Height="34"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock x:Name="LblTheme" Text="Тема оформления:" VerticalAlignment="Center" FontSize="14"/>
+                        <ComboBox x:Name="ThemeCombo" Grid.Column="1" VerticalAlignment="Center" Height="30"/>
+
+                        <TextBlock x:Name="LblShapeColor" Grid.Row="1" Text="Цвет фигур:" VerticalAlignment="Center" FontSize="14"/>
+                        <ComboBox x:Name="ShapeColorCombo" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" Height="30"/>
+
+                        <TextBlock x:Name="LblDifficulty" Grid.Row="2" Text="Уровень сложности:" VerticalAlignment="Center" FontSize="14"/>
+                        <ComboBox x:Name="DifficultyCombo" Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" Height="30"/>
+
+                        <TextBlock x:Name="LblOps" Grid.Row="3" Text="Режим операций:" VerticalAlignment="Center" FontSize="14"/>
+                        <ComboBox x:Name="OperationModeCombo" Grid.Row="3" Grid.Column="1" VerticalAlignment="Center" Height="30"/>
+
+                        <TextBlock x:Name="LblRounds" Grid.Row="4" Text="Количество раундов (1..50):" VerticalAlignment="Center" FontSize="14"/>
+                        <TextBox x:Name="RoundsTextBox" Grid.Row="4" Grid.Column="1" VerticalAlignment="Center" Padding="8,4" FontSize="14"/>
+
+                        <TextBlock x:Name="LblTimer" Grid.Row="5" Text="Время на раунд, сек (10..300):" VerticalAlignment="Center" FontSize="14"/>
+                        <TextBox x:Name="TimerTextBox" Grid.Row="5" Grid.Column="1" VerticalAlignment="Center" Padding="8,4" FontSize="14"/>
+
+                        <CheckBox x:Name="ThreeOperandsCheck" Grid.Row="6" Grid.ColumnSpan="2"
+                                  Content="Выражения из 3 фигур на сложном уровне" VerticalAlignment="Center" FontSize="13.5"/>
+                        <CheckBox x:Name="BinaryHintCheck" Grid.Row="7" Grid.ColumnSpan="2"
+                                  Content="Показывать двоичную формулу в игре (подсказка)" VerticalAlignment="Center" FontSize="13.5"/>
+                        <CheckBox x:Name="SoundCheck" Grid.Row="8" Grid.ColumnSpan="2"
+                                  Content="Звуковые сигналы при ответе" VerticalAlignment="Center" FontSize="13.5"/>
+                    </Grid>
+
+                    <DockPanel Margin="0,20,0,0">
+                        <TextBlock x:Name="HighScoreText" Text="Лучший результат: 0 очков" FontSize="14" FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="Сохранить и применить"
+                                Style="{StaticResource PillButtonStyle}"
+                                Background="#059669" Foreground="White"
+                                Padding="22,10"
+                                Click="SaveSettingsButton_Click"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

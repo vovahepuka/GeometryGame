@@ -22,3 +22,7 @@ Thumbs.db
 ## Runtime generated data
 *.state.json
 geometry_game_state.json
+
+## Published release binaries (uploaded to GitHub Releases)
+release/
+publish/

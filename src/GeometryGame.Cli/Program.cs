@@ -29,7 +29,10 @@ return exitCode;
 
 static void RunConsoleQuiz(JsonShapeRepository repository, JsonSettingsStore settingsStore, string[] args)
 {
-    var engine = new GameEngine(repository, settingsStore);
+    // Используем временное обёртку над хранилищем настроек, чтобы CLI-параметры (--rounds, --difficulty)
+    // не перезаписывали пользовательские настройки графического интерфейса в settings.json.
+    var tempSettingsStore = new InMemorySettingsStore(settingsStore.Load());
+    var engine = new GameEngine(repository, tempSettingsStore);
     var opts = CliCommandHandler.ParseGuiOptions(args);
     var settings = engine.Settings.Clone();
     if (opts.Difficulty.HasValue) settings.Difficulty = opts.Difficulty.Value;
@@ -87,4 +90,11 @@ static void RunConsoleQuiz(JsonShapeRepository repository, JsonSettingsStore set
         Console.WriteLine();
         engine.NextRound();
     }
+}
+
+sealed class InMemorySettingsStore(GameSettings initial) : GeometryGame.Core.Abstractions.ISettingsStore
+{
+    private GameSettings _current = initial.Clone();
+    public GameSettings Load() => _current.Clone();
+    public void Save(GameSettings settings) => _current = settings.Clone();
 }

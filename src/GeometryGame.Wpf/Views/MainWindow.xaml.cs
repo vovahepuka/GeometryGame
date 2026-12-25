@@ -589,6 +589,9 @@ public partial class MainWindow : Window
         var isLight = _palette.Theme == AppTheme.Light;
         PromptTextBlock.Foreground = isLight ? _palette.PrimaryText : Brushes.White;
         GameStatusText.Foreground = isLight ? _palette.PrimaryText : Brushes.White;
+        BinaryHintTextBlock.Foreground = isLight
+            ? _palette.SecondaryText
+            : new SolidColorBrush(Color.FromRgb(253, 230, 138));
 
         foreach (var lbl in new[]
         {

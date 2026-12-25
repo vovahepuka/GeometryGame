@@ -18,6 +18,19 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        string logPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "GeometryGame_startup_error.log");
+        AppDomain.CurrentDomain.UnhandledException += (_, exArgs) =>
+        {
+            try { System.IO.File.AppendAllText(logPath, $"[Unhandled] {exArgs.ExceptionObject}\n\n"); } catch { }
+        };
+        DispatcherUnhandledException += (_, exArgs) =>
+        {
+            try { System.IO.File.AppendAllText(logPath, $"[Dispatcher] {exArgs.Exception}\n\n"); } catch { }
+            MessageBox.Show($"Ошибка запуска:\n{exArgs.Exception.Message}\n\nЛог: {logPath}", "Игра «Геометрия»", MessageBoxButton.OK, MessageBoxImage.Error);
+            exArgs.Handled = true;
+            Shutdown(1);
+        };
+
         var repository = new JsonShapeRepository();
         var settingsStore = new JsonSettingsStore();
 
@@ -32,9 +45,18 @@ public partial class App : Application
             return;
         }
 
-        var launchOptions = CliCommandHandler.ParseGuiOptions(e.Args);
-        var mainWindow = new Views.MainWindow(repository, settingsStore, launchOptions);
-        MainWindow = mainWindow;
-        mainWindow.Show();
+        try
+        {
+            var launchOptions = CliCommandHandler.ParseGuiOptions(e.Args);
+            var mainWindow = new Views.MainWindow(repository, settingsStore, launchOptions);
+            MainWindow = mainWindow;
+            mainWindow.Show();
+        }
+        catch (Exception ex)
+        {
+            try { System.IO.File.AppendAllText(logPath, $"[Startup] {ex}\n\n"); } catch { }
+            MessageBox.Show($"Не удалось запустить окно:\n{ex.Message}\n\nПодробности: {logPath}", "Игра «Геометрия»", MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(1);
+        }
     }
 }

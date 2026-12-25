@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:GeometryGame.Wpf.Controls"
         Title="Справка — Игра «Геометрия» (F1)"
-        Width="740" Height="640"
-        MinWidth="600" MinHeight="500"
+        Width="820" Height="700"
+        MinWidth="680" MinHeight="560"
         WindowStartupLocation="CenterOwner"
         Background="#F8FAFC">
     <Grid Margin="18">
@@ -37,8 +37,8 @@
                                 Фигура состоит из сетки 2×2 квадратов, каждый разбит диагоналями на 4 треугольника (всего 16 сегментов, пронумерованных 1..16).
                                 Каждый сегмент соответствует одному биту от старшего (MSB) к младшему (LSB):
                             </TextBlock>
-                            <Border Background="#F1F5F9" CornerRadius="6" Padding="8,6" Margin="0,8,0,0">
-                                <TextBlock FontFamily="Consolas" FontSize="13" Foreground="#0F172A"
+                            <Border Background="#F1F5F9" CornerRadius="6" Padding="10,6" Margin="0,8,0,0">
+                                <TextBlock FontFamily="Consolas" FontSize="12.5" Foreground="#0F172A" TextWrapping="Wrap"
                                            Text="Пример (сегменты 3..12): 0b_0011_1111_1111_0000 = 0x3FF0 = 16368"/>
                             </Border>
                         </StackPanel>
@@ -49,17 +49,17 @@
                     <StackPanel>
                         <TextBlock Text="Горячие клавиши" FontSize="15" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,8"/>
                         <TextBlock FontFamily="Consolas" FontSize="12.5" Foreground="#334155" LineHeight="21">
-                            F1              — Открыть это окно справки
-                            1 .. 9          — Выбрать вариант ответа в режиме «Игра»
-                            Enter / Space   — Перейти к следующему раунду (после ответа)
-                            Ctrl + N        — Начать новую игру
-                            Ctrl + S        — Сохранить состояние приложения в файл
-                            Ctrl + O        — Загрузить состояние приложения из файла
-                            Ctrl + 1 / 2 / 3 — Переключить вкладку (Игра / Редактор / Настройки)
-                            Ctrl + E        — Быстро открыть редактор фигур
-                            Ctrl + R        — Повернуть фигуру на 90° (в редакторе)
-                            Ctrl + L / Del  — Очистить поле редактора
-                            Esc             — Закрыть окно справки
+                            <Run Text="F1               — Открыть это окно справки"/><LineBreak/>
+                            <Run Text="1 .. 9           — Выбрать вариант ответа в режиме «Игра»"/><LineBreak/>
+                            <Run Text="Enter / Space    — Перейти к следующему раунду (после ответа)"/><LineBreak/>
+                            <Run Text="Ctrl + N         — Начать новую игру"/><LineBreak/>
+                            <Run Text="Ctrl + S         — Сохранить состояние приложения в файл"/><LineBreak/>
+                            <Run Text="Ctrl + O         — Загрузить состояние приложения из файла"/><LineBreak/>
+                            <Run Text="Ctrl + 1 / 2 / 3 — Переключить вкладку (Игра / Редактор / Настройки)"/><LineBreak/>
+                            <Run Text="Ctrl + E         — Быстро открыть редактор фигур"/><LineBreak/>
+                            <Run Text="Ctrl + R         — Повернуть фигуру на 90° (в редакторе)"/><LineBreak/>
+                            <Run Text="Ctrl + L / Del   — Очистить поле редактора"/><LineBreak/>
+                            <Run Text="Esc              — Закрыть окно справки"/>
                         </TextBlock>
                     </StackPanel>
                 </Border>

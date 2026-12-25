@@ -149,18 +149,19 @@ public partial class MainWindow : Window
         for (int i = 0; i < _optionButtons.Count; i++)
         {
             var btn = _optionButtons[i];
-            btn.IsEnabled = false;
+            btn.IsHitTestVisible = false;
+            btn.Focusable = false;
             if (i == res.CorrectOptionIndex)
             {
-                btn.BorderBrush = new SolidColorBrush(Color.FromRgb(5, 150, 105));
+                btn.BorderBrush = new SolidColorBrush(Color.FromRgb(22, 163, 74));
                 btn.BorderThickness = new Thickness(4);
-                btn.Background = new SolidColorBrush(Color.FromRgb(220, 252, 231));
+                btn.Background = new SolidColorBrush(Color.FromRgb(187, 247, 208));
             }
             else if (i == res.SelectedOptionIndex && !res.IsCorrect)
             {
                 btn.BorderBrush = new SolidColorBrush(Color.FromRgb(220, 38, 38));
                 btn.BorderThickness = new Thickness(4);
-                btn.Background = new SolidColorBrush(Color.FromRgb(254, 226, 226));
+                btn.Background = new SolidColorBrush(Color.FromRgb(254, 202, 202));
             }
         }
 
@@ -266,14 +267,19 @@ public partial class MainWindow : Window
             _ => 3
         };
 
+        bool compact = q.Options.Count >= 9;
+        double tileSize = compact ? 92 : 112;
+        double canvasSize = compact ? 74 : 92;
+        double tileMargin = compact ? 6 : 10;
+
         for (int i = 0; i < q.Options.Count; i++)
         {
             int idx = i;
-            var grid = new Grid { Width = 112, Height = 112 };
+            var grid = new Grid { Width = tileSize, Height = tileSize };
             var canvas = new ShapeCanvas
             {
-                Width = 92,
-                Height = 92,
+                Width = canvasSize,
+                Height = canvasSize,
                 ShapeMask = q.Options[i].Mask,
                 FillBrush = _shapeFillBrush,
                 EmptyBrush = _palette.EmptySegmentBrush,
@@ -306,8 +312,8 @@ public partial class MainWindow : Window
             var btn = new Button
             {
                 Content = grid,
-                Margin = new Thickness(10),
-                Padding = new Thickness(6),
+                Margin = new Thickness(tileMargin),
+                Padding = new Thickness(compact ? 4 : 6),
                 Background = _palette.EmptySegmentBrush,
                 BorderBrush = _palette.CardBorder,
                 BorderThickness = new Thickness(2),
@@ -568,6 +574,7 @@ public partial class MainWindow : Window
 
     private void ApplyTheme()
     {
+        Resources["ShapeFillBrush"] = _shapeFillBrush;
         RootGrid.Background = _palette.WindowBackground;
         GameBoardBorder.Background = _palette.BoardBackground;
         GameBoardBorder.BorderBrush = _palette.BoardBorder;

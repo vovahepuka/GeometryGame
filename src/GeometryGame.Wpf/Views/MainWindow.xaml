@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:GeometryGame.Wpf.Controls"
         Title="Игра «Геометрия» — .NET 10"
-        Width="1120" Height="780"
-        MinWidth="920" MinHeight="660"
+        Width="1140" Height="840"
+        MinWidth="960" MinHeight="700"
         WindowStartupLocation="CenterScreen"
         PreviewKeyDown="Window_PreviewKeyDown">
 
@@ -148,10 +148,10 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <DockPanel Margin="0,0,0,12">
-                            <TextBlock x:Name="EditorTitleText" Text="Редактор фигур (для разработчика)"
-                                       FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
-                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                        <DockPanel Margin="0,0,0,12" LastChildFill="False">
+                            <TextBlock x:Name="EditorTitleText" Text="Редактор фигур" DockPanel.Dock="Left"
+                                       FontSize="18" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
                                 <CheckBox x:Name="ShowNumbersCheck" Content="Номера 1..16" IsChecked="True"
                                           VerticalAlignment="Center" Margin="0,0,14,0"
                                           Checked="EditorOption_Changed" Unchecked="EditorOption_Changed"/>
@@ -270,6 +270,7 @@
                                         </Grid.ColumnDefinitions>
                                         <controls:ShapeCanvas Width="36" Height="36"
                                                               ShapeMask="{Binding Mask}"
+                                                              FillBrush="{DynamicResource ShapeFillBrush}"
                                                               ShowGridLines="True"/>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
                                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"/>
@@ -340,9 +341,10 @@
                                   Content="Звуковые сигналы при ответе" VerticalAlignment="Center" FontSize="13.5"/>
                     </Grid>
 
-                    <DockPanel Margin="0,20,0,0">
-                        <TextBlock x:Name="HighScoreText" Text="Лучший результат: 0 очков" FontSize="14" FontWeight="SemiBold"
-                                   VerticalAlignment="Center"/>
+                    <DockPanel Margin="0,20,0,0" LastChildFill="False">
+                        <TextBlock x:Name="HighScoreText" DockPanel.Dock="Left"
+                                   Text="Лучший результат: 0 очков" FontSize="14" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" Margin="0,0,24,0"/>
                         <Button DockPanel.Dock="Right" Content="Сохранить и применить"
                                 Style="{StaticResource PillButtonStyle}"
                                 Background="#059669" Foreground="White"
